@@ -1,0 +1,294 @@
+[⚠️ Suspicious Content] <!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Text ⇄ Emoji Encryptor</title>
+  <style>
+    :root {
+      --bg: #0f0f10;
+      --card: #17181b;
+      --muted: #a7adbb;
+      --accent: #22c55e;
+      --danger: #ef4444;
+      --btn: #22252b;
+      --ring: #2dd4bf;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--bg); color: #fff; font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif; }
+    .wrap { max-width: 920px; margin: 32px auto; padding: 0 16px; }
+    h1 { text-align: center; font-weight: 800; letter-spacing: .5px; margin: 6px 0 24px; }
+    .grid { display: grid; gap: 18px; grid-template-columns: 1fr; }
+    @media (min-width: 860px){ .grid { grid-template-columns: 1fr 1fr; } }
+
+    .card { background: var(--card); border-radius: 16px; padding: 18px; box-shadow: 0 8px 24px rgba(0,0,0,.35); border: 1px solid rgba(255,255,255,.06); }
+    .card h2 { margin: 0 0 12px; font-size: 18px; opacity: .9; }
+
+    .row { display: grid; gap: 10px; }
+    label { font-size: 13px; color: var(--muted); display: inline-block; }
+    textarea, input[type=password] {
+      width: 100%; min-height: 92px; padding: 12px 14px; border-radius: 12px; border: 1px solid rgba(255,255,255,.08);
+      background: #0e0f12; color: #fff; resize: vertical; font-size: 15px; outline: none;
+    }
+    input[type=password] { min-height: 44px; }
+    textarea[readonly], input[readonly] { opacity: .95; }
+    textarea:focus, input:focus { box-shadow: 0 0 0 3px rgba(45,212,191,.25); border-color: var(--ring); }
+
+    .btns { display: flex; flex-wrap: wrap; gap: 10px; }
+    .btn {
+      background: var(--btn); color: #fff; border: 1px solid rgba(255,255,255,.08);
+      padding: 10px 14px; border-radius: 12px; cursor: pointer; font-weight: 600; font-size: 14px;
+      transition: transform .06s ease, background .2s; display: inline-flex; align-items: center; gap: 8px;
+    }
+    .btn:hover { background: #2a2e36; }
+    .btn:active { transform: translateY(1px); }
+    .primary { background: #1f2937; border-color: #364152; }
+    .accent { background: #064e3b; border-color: #10b981; }
+    .danger { background: #3f1d1d; border-color: #ef4444; }
+
+    .muted { color: var(--muted); font-size: 12px; }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace; }
+
+    .outbox { display: grid; grid-template-columns: 1fr auto; gap: 10px; align-items: start; }
+    .outbox textarea { min-height: 120px; }
+
+    .alert { margin-top: 10px; padding: 10px 12px; border-radius: 10px; background: #201113; border: 1px solid #ff4d67; color: #ffd7dd; font-weight: 600; }
+    .ok { background: #0e2016; border-color: #16a34a; color: #d1fae5; }
+
+    .history { margin-top: 24px; }
+    .history h3 { margin: 0 0 8px; font-size: 15px; color: var(--muted); }
+    .hist-list { display: grid; gap: 8px; max-height: 220px; overflow: auto; padding-right: 4px; }
+    .hist-item { background: #101216; border: 1px solid rgba(255,255,255,.08); padding: 10px; border-radius: 10px; display: grid; grid-template-columns: 1fr auto; gap: 8px; }
+    .hist-actions { display: flex; gap: 6px; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>Text ⇄ Emoji Encryptor</h1>
+
+    <div class="grid">
+      <!-- ENCRYPT -->
+      <section class="card">
+        <h2>Encrypt</h2>
+        <div class="row">
+          <label class="mono">Message</label>
+          <textarea id="enc-message" placeholder="Type your secret message..."></textarea>
+        </div>
+        <div class="row" style="margin-top:10px">
+          <label class="mono">Password</label>
+          <input id="enc-password" type="password" placeholder="Enter password" />
+        </div>
+        <div class="btns" style="margin-top:12px">
+          <button class="btn primary" id="btn-encrypt">🔒 Encrypt</button>
+        </div>
+        <div class="outbox" style="margin-top:12px">
+          <textarea id="enc-output" class="mono" readonly placeholder="Encrypted emojis will appear here…"></textarea>
+          <div class="btns" style="flex-direction:column">
+            <button class="btn" id="btn-copy">📋 Copy</button>
+            <button class="btn" id="btn-save">💾 Save .txt</button>
+          </div>
+        </div>
+        <div id="enc-alert" class="alert" style="display:none"></div>
+      </section>
+
+      <!-- DECRYPT -->
+      <section class="card">
+        <h2>Decrypt</h2>
+        <div class="row">
+          <label class="mono">Encrypted Emojis</label>
+          <textarea id="dec-emojis" placeholder="Paste the emoji code here (spaces allowed)"></textarea>
+        </div>
+        <div class="row" style="margin-top:10px">
+          <label class="mono">Password</label>
+          <input id="dec-password" type="password" placeholder="Enter password" />
+        </div>
+        <div class="btns" style="margin-top:12px">
+          <button class="btn accent" id="btn-decrypt">🔓 Decrypt</button>
+        </div>
+        <div class="row" style="margin-top:12px">
+          <label class="mono">Result</label>
+          <textarea id="dec-output" class="mono" readonly placeholder="Decrypted text will appear here…"></textarea>
+        </div>
+        <div id="dec-alert" class="alert" style="display:none"></div>
+      </section>
+    </div>
+
+    <!-- history -->
+    <section class="card history">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <h3>Saved codes (auto-saved in your browser)</h3>
+        <div class="btns">
+          <button class="btn" id="btn-download-all">⬇️ Download all</button>
+          <button class="btn danger" id="btn-clear">🗑️ Clear</button>
+        </div>
+      </div>
+      <div id="hist" class="hist-list"></div>
+    </section>
+  </div>
+
+  <script>
+    // --- Emoji alphabet (64 unique emojis) + padding token ---
+    const BASE64 = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/';
+    const PAD_EMOJI = '🟩'; // represents '=' during transport
+    const EMO = [
+      '😀','😁','😂','😃','😄','😅','😆','😇','😈','😉','😊','😋','😌','😍','😎','😏',
+      '😐','😑','😒','😓','😔','😕','😖','😗','😘','😙','😚','😛','😜','😝','😞','😟',
+      '😠','😡','😢','😣','😤','😥','😦','😧','😨','😩','😪','😫','😬','😭','😮','😯',
+      '😰','😱','😲','😳','😴','😵','😶','😷','😸','😹','😺','😻','😼','😽','😾','😿'
+    ]; // U+1F600..U+1F63F
+
+    const encEl = {
+      msg: document.getElementById('enc-message'),
+      pass: document.getElementById('enc-password'),
+      out: document.getElementById('enc-output'),
+      copy: document.getElementById('btn-copy'),
+      save: document.getElementById('btn-save'),
+      go: document.getElementById('btn-encrypt'),
+      alert: document.getElementById('enc-alert')
+    };
+    const decEl = {
+      emojis: document.getElementById('dec-emojis'),
+      pass: document.getElementById('dec-password'),
+      out: document.getElementById('dec-output'),
+      go: document.getElementById('btn-decrypt'),
+      alert: document.getElementById('dec-alert')
+    };
+
+    // Helpers: ArrayBuffer <-> base64
+    function ab2b64(buf){
+      const bytes = new Uint8Array(buf); let bin = '';
+      for (let i=0;i<bytes.length;i++) bin += String.fromCharCode(bytes[i]);
+      return btoa(bin);
+    }
+    function b64toAb(b64){
+      const bin = atob(b64); const len = bin.length; const bytes = new Uint8Array(len);
+      for (let i=0;i<len;i++) bytes[i] = bin.charCodeAt(i);
+      return bytes.buffer;
+    }
+
+    // Map base64 to emojis (space separated) and back
+    function b64ToEmojis(b64){
+      return b64.split('').map(ch => ch==='=' ? PAD_EMOJI : EMO[BASE64.indexOf(ch)]).join(' ');
+    }
+    function emojisToB64(str){
+      const tokens = str.trim().split(/\s+/).filter(Boolean);
+      return tokens.map(t => t===PAD_EMOJI ? '=' : BASE64[EMO.indexOf(t)]).join('');
+    }
+
+    // Key derivation using PBKDF2 (password + random salt)
+    async function deriveKey(password, saltBytes){
+      const enc = new TextEncoder();
+      const baseKey = await crypto.subtle.importKey('raw', enc.encode(password), 'PBKDF2', false, ['deriveKey']);
+      return crypto.subtle.deriveKey(
+        { name: 'PBKDF2', salt: saltBytes, iterations: 120000, hash: 'SHA-256' },
+        baseKey,
+        { name: 'AES-GCM', length: 256 },
+        false,
+        ['encrypt','decrypt']
+      );
+    }
+
+    // Encrypt -> emojis
+    async function doEncrypt(){
+      encEl.alert.style.display = 'none';
+      const msg = encEl.msg.value.trim();
+      const password = encEl.pass.value;
+      if(!msg || !password){
+        show(encEl.alert, 'Please enter message and password.', true); return;
+      }
+      const enc = new TextEncoder();
+      const salt = crypto.getRandomValues(new Uint8Array(16));
+      const iv   = crypto.getRandomValues(new Uint8Array(12));
+      try {
+        const key = await deriveKey(password, salt);
+        const cipherBuf = await crypto.subtle.encrypt({name:'AES-GCM', iv}, key, enc.encode(msg));
+        const payload = JSON.stringify({v:1, s:ab2b64(salt), i:ab2b64(iv), c:ab2b64(cipherBuf)});
+        const b64 = btoa(payload);
+        const emojis = b64ToEmojis(b64);
+        encEl.out.value = emojis;
+        addToHistory(emojis);
+        show(encEl.alert, 'Encrypted ✓  (auto-saved below)', false);
+      } catch(err){
+        show(encEl.alert, 'Unexpected error during encryption.', true);
+        console.error(err);
+      }
+    }
+
+    // Decrypt <- emojis
+    async function doDecrypt(){
+      decEl.alert.style.display = 'none';
+      const emojiStr = decEl.emojis.value.trim();
+      const password = decEl.pass.value;
+      if(!emojiStr || !password){ show(decEl.alert, 'Paste emojis and enter password.', true); return; }
+      try {
+        const b64 = emojisToB64(emojiStr);
+        const {v,s,i,c} = JSON.parse(atob(b64));
+        if(v !== 1) throw new Error('bad version');
+        const key = await deriveKey(password, new Uint8Array(b64toAb(s)));
+        const ptBuf = await crypto.subtle.decrypt({name:'AES-GCM', iv:new Uint8Array(b64toAb(i))}, key, b64toAb(c));
+        const text = new TextDecoder().decode(ptBuf);
+        decEl.out.value = text;
+        show(decEl.alert, 'Decrypted ✓', false);
+      } catch(err){
+        // Wrong password or tampered/corrupted input will throw here
+        show(decEl.alert, 'Wrong password or corrupted emoji code.', true);
+      }
+    }
+
+    // Alert helper
+    function show(node, msg, isErr){ node.textContent = msg; node.className = 'alert ' + (isErr ? '' : 'ok'); node.style.display = 'block'; }
+
+    // Copy & Save
+    async function copyOut(){
+      const v = encEl.out.value.trim(); if(!v) return show(encEl.alert, 'Nothing to copy.', true);
+      await navigator.clipboard.writeText(v); show(encEl.alert, 'Copied ✓', false);
+    }
+    function saveOut(){
+      const v = encEl.out.value.trim(); if(!v) return show(encEl.alert, 'Nothing to save.', true);
+      const blob = new Blob([v], {type:'text/plain'});
+      const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'encrypted_emojis.txt'; a.click();
+    }
+
+    // Local history (auto-save)
+    function getHist(){ try { return JSON.parse(localStorage.getItem('emojiHistory')||'[]'); } catch { return []; } }
+    function setHist(arr){ localStorage.setItem('emojiHistory', JSON.stringify(arr)); }
+    function addToHistory(code){ const list = getHist(); list.push({t: Date.now(), code}); setHist(list); renderHist(); }
+
+    function renderHist(){
+      const host = document.getElementById('hist'); host.innerHTML='';
+      const list = getHist().slice().reverse();
+      if(!list.length){ host.innerHTML = '<div class="muted">No saved codes yet. Encrypt something!</div>'; return; }
+      for(const item of list){
+        const row = document.createElement('div'); row.className='hist-item';
+        const left = document.createElement('div'); left.className='mono'; left.style.wordBreak='break-word';
+        const when = new Date(item.t).toLocaleString();
+        left.textContent = item.code;
+        const actions = document.createElement('div'); actions.className='hist-actions';
+        const b1 = document.createElement('button'); b1.className='btn'; b1.textContent='📋'; b1.title='Copy'; b1.onclick=()=>navigator.clipboard.writeText(item.code);
+        const b2 = document.createElement('button'); b2.className='btn'; b2.textContent='⬇️'; b2.title='Download'; b2.onclick=()=>{ const blob=new Blob([item.code],{type:'text/plain'}); const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=`emoji_code_${item.t}.txt`; a.click(); };
+        actions.append(b1,b2);
+        row.append(left, actions); host.append(row);
+      }
+    }
+
+    function downloadAll(){
+      const list = getHist(); if(!list.length){ show(encEl.alert, 'History is empty.', true); return; }
+      const all = list.map(x=>x.code).join('\n');
+      const blob = new Blob([all], {type:'text/plain'});
+      const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'emoji_codes_all.txt'; a.click();
+    }
+    function clearHist(){ setHist([]); renderHist(); }
+
+    // Wire up events
+    encEl.go.addEventListener('click', doEncrypt);
+    decEl.go.addEventListener('click', doDecrypt);
+    encEl.copy.addEventListener('click', copyOut);
+    encEl.save.addEventListener('click', saveOut);
+    document.getElementById('btn-download-all').addEventListener('click', downloadAll);
+    document.getElementById('btn-clear').addEventListener('click', clearHist);
+
+    // initial
+    renderHist();
+  </script>
+</body>
+</html>
